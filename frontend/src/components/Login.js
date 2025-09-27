@@ -11,9 +11,24 @@ function Login({ setToken, setUser }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
+        
+        // Basic validation
+        if (!username.trim() || !password.trim()) {
+            setError('Please fill in all fields');
+            return;
+        }
+
         try {
-            const loginRes = await axios.post('http://localhost:5000/api/users/login', { username, password });
+            const loginRes = await axios.post('http://localhost:5000/api/users/login', { 
+                username: username.trim(), 
+                password 
+            });
             const { token, user } = loginRes.data;
+            
+            if (!token || !user) {
+                setError('Invalid response from server');
+                return;
+            }
             
             setToken(token);
             setUser(user);
@@ -27,10 +42,13 @@ function Login({ setToken, setUser }) {
                 navigate('/student');
             }
         } catch (err) {
-            if (err.response && err.response.data.msg) {
+            console.error('Login error:', err);
+            if (err.response && err.response.data && err.response.data.msg) {
                 setError(err.response.data.msg);
+            } else if (err.code === 'ECONNREFUSED') {
+                setError('Cannot connect to server. Please make sure the backend is running.');
             } else {
-                setError("Login failed. Please check your credentials.");
+                setError("Login failed. Please check your credentials and try again.");
             }
         }
     };

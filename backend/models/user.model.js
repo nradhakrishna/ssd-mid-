@@ -19,6 +19,13 @@ const userSchema = new Schema({
         required: true,
         enum: ['student', 'teacher'],
         default: 'student'
+    },
+    // For teachers: classes they created
+    // For students: class they joined
+    classId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Class',
+        required: false
     }
 }, {
     timestamps: true,

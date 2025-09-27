@@ -1,17 +1,29 @@
 const router = require('express').Router();
 let Question = require('../models/question.model');
+const User = require('../models/user.model');
+const Class = require('../models/class.model');
 const { auth, isTeacher } = require('../middleware/auth');
 
-// GET: Fetch questions (role-based)
+// GET: Fetch questions (class-based)
 router.get('/', auth, async (req, res) => {
     try {
+        const user = await User.findById(req.user.id);
+        
+        if (!user.classId) {
+            return res.status(400).json({ msg: "You are not associated with any class." });
+        }
+
         let questions;
         if (req.user.role === 'teacher') {
-            // Teacher gets all questions
-            questions = await Question.find().sort({ createdAt: -1 });
+            // Teacher gets all questions from their class
+            questions = await Question.find({ classId: user.classId })
+                .populate('user', 'username')
+                .sort({ createdAt: -1 });
         } else {
-            // Student gets only their own questions
-            questions = await Question.find({ user: req.user.id }).sort({ createdAt: -1 });
+            // Student gets all questions from their class (not just their own)
+            questions = await Question.find({ classId: user.classId })
+                .populate('user', 'username')
+                .sort({ createdAt: -1 });
         }
         res.json(questions);
     } catch (err) {
@@ -20,35 +32,85 @@ router.get('/', auth, async (req, res) => {
 });
 
 // POST: Add a new question (students only)
-router.post('/add', auth, (req, res) => {
-    const { text, author } = req.body;
-    const user = req.user.id; // Get user ID from verified token
+router.post('/add', auth, async (req, res) => {
+    try {
+        const { text, author } = req.body;
+        
+        if (!text) {
+            return res.status(400).json({ msg: "Question text is required." });
+        }
 
-    const newQuestion = new Question({ text, author, user });
+        const user = await User.findById(req.user.id);
+        
+        if (!user.classId) {
+            return res.status(400).json({ msg: "You must be in a class to post questions." });
+        }
 
-    newQuestion.save()
-        .then(() => res.json('Question added!'))
-        .catch(err => res.status(400).json('Error: ' + err));
+        const newQuestion = new Question({ 
+            text, 
+            author: author || user.username, 
+            user: req.user.id,
+            classId: user.classId
+        });
+
+        await newQuestion.save();
+        res.json('Question added!');
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
 });
 
 // PATCH: Update a question's status (teachers only)
-router.patch('/update/:id', auth, isTeacher, (req, res) => {
-    Question.findById(req.params.id)
-        .then(question => {
-            if (!question) return res.status(404).json('Error: Question not found.');
-            question.status = req.body.status;
-            question.save()
-                .then(() => res.json('Question status updated!'))
-                .catch(err => res.status(400).json('Error: ' + err));
-        })
-        .catch(err => res.status(400).json('Error: ' + err));
+router.patch('/update/:id', auth, isTeacher, async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id);
+        
+        if (!user.classId) {
+            return res.status(400).json({ msg: "You must be associated with a class." });
+        }
+
+        const question = await Question.findById(req.params.id);
+        if (!question) {
+            return res.status(404).json('Error: Question not found.');
+        }
+
+        // Check if the question belongs to the teacher's class
+        if (question.classId.toString() !== user.classId.toString()) {
+            return res.status(403).json('Error: You can only update questions from your class.');
+        }
+
+        question.status = req.body.status;
+        await question.save();
+        res.json('Question status updated!');
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
 });
 
 // DELETE: Delete a question by ID (teachers only)
-router.delete('/:id', auth, isTeacher, (req, res) => {
-    Question.findByIdAndDelete(req.params.id)
-        .then(() => res.json('Question deleted.'))
-        .catch(err => res.status(400).json('Error: ' + err));
+router.delete('/:id', auth, isTeacher, async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id);
+        
+        if (!user.classId) {
+            return res.status(400).json({ msg: "You must be associated with a class." });
+        }
+
+        const question = await Question.findById(req.params.id);
+        if (!question) {
+            return res.status(404).json('Error: Question not found.');
+        }
+
+        // Check if the question belongs to the teacher's class
+        if (question.classId.toString() !== user.classId.toString()) {
+            return res.status(403).json('Error: You can only delete questions from your class.');
+        }
+
+        await Question.findByIdAndDelete(req.params.id);
+        res.json('Question deleted.');
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
 });
 
 module.exports = router;

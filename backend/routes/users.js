@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { auth } = require('../middleware/auth');
 let User = require('../models/user.model');
 
 // --- REGISTRATION ---
@@ -21,12 +22,24 @@ router.post('/register', async (req, res) => {
         const passwordHash = await bcrypt.hash(password, salt);
 
         const newUser = new User({
-            username,
+            username: username.trim(),
             password: passwordHash,
             role,
         });
         const savedUser = await newUser.save();
-        res.json(savedUser);
+        
+        // Don't send password hash in response
+        const userResponse = {
+            id: savedUser._id,
+            username: savedUser.username,
+            role: savedUser.role,
+            createdAt: savedUser.createdAt
+        };
+        
+        res.status(201).json({ 
+            message: 'User created successfully',
+            user: userResponse 
+        });
 
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -52,7 +65,7 @@ router.post('/login', async (req, res) => {
             return res.status(400).json({ msg: "Invalid credentials." });
         }
 
-        const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET);
+        const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET || 'fallback_secret_key');
         res.json({
             token,
             user: {
@@ -65,6 +78,17 @@ router.post('/login', async (req, res) => {
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
+});
+
+// --- TOKEN VALIDATION ---
+router.get('/validate', auth, (req, res) => {
+    res.json({ 
+        valid: true, 
+        user: {
+            id: req.user.id,
+            role: req.user.role
+        }
+    });
 });
 
 module.exports = router;

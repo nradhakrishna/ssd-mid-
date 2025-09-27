@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './components/Login';
 import Register from './components/Register'; // Import the new component
 import StudentDashboard from './components/StudentDashboard';
@@ -9,13 +9,28 @@ import './App.css';
 function App() {
     const [token, setToken] = useState(null);
     const [user, setUser] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
         const storedToken = localStorage.getItem('auth-token');
         const storedUser = localStorage.getItem('user');
+        
         if (storedToken && storedUser) {
-            setToken(storedToken);
-            setUser(JSON.parse(storedUser));
+            try {
+                const userData = JSON.parse(storedUser);
+                // Set token and user immediately - no validation for now
+                setToken(storedToken);
+                setUser(userData);
+                setIsLoading(false);
+            } catch (error) {
+                // Invalid user data, clear storage
+                console.log('Invalid user data, clearing storage');
+                localStorage.removeItem('auth-token');
+                localStorage.removeItem('user');
+                setIsLoading(false);
+            }
+        } else {
+            setIsLoading(false);
         }
     }, []);
 
@@ -25,6 +40,17 @@ function App() {
         localStorage.removeItem('auth-token');
         localStorage.removeItem('user');
     };
+
+    if (isLoading) {
+        return (
+            <div className="app-container">
+                <div className="loading-screen">
+                    <div className="loading-spinner"></div>
+                    <h2>Loading VidyaVichara...</h2>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <BrowserRouter>
