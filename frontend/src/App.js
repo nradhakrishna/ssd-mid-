@@ -4,6 +4,7 @@ import Login from './components/Login';
 import Register from './components/Register'; // Import the new component
 import StudentDashboard from './components/StudentDashboard';
 import TeacherDashboard from './components/TeacherDashboard';
+import TADashboard from './components/TADashboard';
 import './App.css';
 
 function App() {
@@ -73,9 +74,12 @@ function App() {
                         <Route path="/teacher" element={
                             user?.role === 'teacher' ? <TeacherDashboard /> : <Navigate to="/login" />
                         }/>
+                        <Route path="/ta" element={
+                            user?.role === 'ta' ? <TADashboard /> : <Navigate to="/login" />
+                        }/>
 
                         {/* Redirect logic: If logged in, go to dashboard, otherwise go to login */}
-                        <Route path="*" element={<Navigate to={user ? (user.role === 'teacher' ? '/teacher' : '/student') : '/login'} />} />
+                        <Route path="*" element={<Navigate to={user ? (user.role === 'teacher' ? '/teacher' : (user.role === 'ta' ? '/ta' : '/student')) : '/login'} />} />
                     </Routes>
                 </main>
             </div>

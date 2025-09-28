@@ -38,6 +38,8 @@ function Login({ setToken, setUser }) {
 
             if (user.role === 'teacher') {
                 navigate('/teacher');
+            } else if (user.role === 'ta') {
+                navigate('/ta');
             } else {
                 navigate('/student');
             }

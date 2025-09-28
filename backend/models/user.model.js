@@ -17,7 +17,7 @@ const userSchema = new Schema({
     role: {
         type: String,
         required: true,
-        enum: ['student', 'teacher'],
+        enum: ['student', 'teacher', 'ta'],
         default: 'student'
     },
     // For teachers: classes they created

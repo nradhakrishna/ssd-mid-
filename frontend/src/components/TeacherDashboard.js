@@ -3,6 +3,7 @@ import axios from 'axios';
 import QuestionBoard from './QuestionBoard';
 import FilterControls from './FilterControls';
 import CreateClass from './CreateClass';
+import TAManagement from './TAManagement';
 
 function TeacherDashboard() {
     const [questions, setQuestions] = useState([]);
@@ -98,6 +99,10 @@ function TeacherDashboard() {
         fetchClassInfo();
     };
 
+    const handleTAsUpdated = () => {
+        fetchClassInfo();
+    };
+
     const filteredQuestions = questions.filter(q => filter === 'all' || q.status === filter);
 
     if (!currentClass && !showCreateClass) {
@@ -143,8 +148,15 @@ function TeacherDashboard() {
                 <div className="class-details">
                     <p><strong>Class Code:</strong> <span className="class-code">{currentClass?.classCode}</span></p>
                     <p><strong>Students:</strong> {currentClass?.studentCount || 0}</p>
+                    <p><strong>Teaching Assistants:</strong> {currentClass?.teachingAssistants?.length || 0}</p>
                 </div>
             </div>
+
+            {/* TA Management */}
+            <TAManagement 
+                classInfo={currentClass} 
+                onTAsUpdated={handleTAsUpdated}
+            />
 
             <div className="dashboard-controls">
                 <FilterControls currentFilter={filter} onFilterChange={setFilter} />

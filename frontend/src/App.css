@@ -228,8 +228,9 @@ h3 {
 .role-selector {
     display: flex;
     justify-content: center;
-    gap: 20px;
+    gap: 15px;
     margin: 10px 0;
+    flex-wrap: wrap;
 }
 
 .role-selector input[type="radio"]:disabled + span {
@@ -739,4 +740,149 @@ h3 {
     border-radius: 8px;
     margin-bottom: 20px;
     font-weight: 500;
+}
+
+/* TA Management Styles */
+.ta-management {
+    background: white;
+    padding: 2rem;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.ta-management h3 {
+    color: #2d3748;
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 0.5rem;
+}
+
+.assign-ta-form {
+    background: #f7fafc;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+}
+
+.assign-ta-form h4 {
+    color: #2d3748;
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+}
+
+.assign-ta-form form {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+}
+
+.assign-ta-form input {
+    flex: 1;
+    padding: 0.75rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+.assign-ta-form input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.assign-ta-form button {
+    padding: 0.75rem 1.5rem;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.assign-ta-form button:hover:not(:disabled) {
+    background: #5a67d8;
+    transform: translateY(-1px);
+}
+
+.assign-ta-form button:disabled {
+    background: #a0aec0;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.current-tas h4 {
+    color: #2d3748;
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+}
+
+.no-tas {
+    color: #718096;
+    font-style: italic;
+    text-align: center;
+    padding: 1rem;
+    background: #f7fafc;
+    border-radius: 8px;
+}
+
+.tas-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.ta-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: #f7fafc;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+}
+
+.ta-username {
+    font-weight: 600;
+    color: #2d3748;
+    font-size: 1rem;
+}
+
+.remove-ta-btn {
+    background: #e53e3e;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.remove-ta-btn:hover:not(:disabled) {
+    background: #c53030;
+    transform: translateY(-1px);
+}
+
+.remove-ta-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Responsive Design for TA Management */
+@media (max-width: 768px) {
+    .assign-ta-form form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .ta-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+    }
 }

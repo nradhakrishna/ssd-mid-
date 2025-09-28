@@ -112,6 +112,16 @@ function Register() {
                         />
                         Teacher
                     </label>
+                    <label>
+                        <input
+                            type="radio"
+                            value="ta"
+                            checked={role === 'ta'}
+                            onChange={e => setRole(e.target.value)}
+                            disabled={isLoading}
+                        />
+                        Teaching Assistant
+                    </label>
                 </div>
                 <button type="submit" disabled={isLoading}>
                     {isLoading ? 'Creating Account...' : 'Sign Up'}
